@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#10131d">
+    <title>LIFE RPG V2 - Level Up IRL</title>
+    <style>
+        :root {
+            --bg: #0e121c;
+            --panel: #171e2c;
+            --panel2: #202b3d;
+            --line: #334157;
+            --text: #eef3ff;
+            --muted: #9eabc1;
+            --green: #77e0a7;
+            --gold: #f4cb70;
+            --blue: #8dbdff;
+            --purple: #c4a1ff;
+            --red: #ff9999
+        }
+        * {
+            box-sizing: border-box
+        }
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 12% 0%, #263957 0, transparent 40%), radial-gradient(ellipse at 90% 20%, #282044 0, transparent 32%), var(--bg);
+            color: var(--text);
+            font: 15px/1.5 Inter, system-ui, -apple-system, Segoe UI, sans-serif
+        }
+        button, input, select, textarea {
+            font: inherit
+        }
+        button {
+            cursor: pointer;
+            border: 1px solid var(--line);
+            background: var(--panel2);
+            color: var(--text);
+            border-radius: 11px;
+            padding: 10px 13px
+        }
+        button:hover {
+            filter: brightness(1.12);
+            border-color: #8196b7
+        }
+        button:disabled {
+            opacity: .35;
+            cursor: not-allowed
+        }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 2px
+        }
+        .app {
+            max-width: 1220px;
+            margin: auto;
+            padding: 22px
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+        .logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #8be6b4, #559caa);
+            display: grid;
+            place-items: center;
+            color: #10231d;
+            font-size: 24px;
+            font-weight: 900
+        }
+        .brand h1 {
+            font-size: 18px;
+            letter-spacing: .1em;
+            margin: 0
+        }
+        .brand small, .muted {
+            color: var(--muted)
+        }
+        .top-actions, .controls, .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+        .pill {
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 6px 11px;
+            color: var(--muted);
+            font-size: 11px
+        }
+        .panel {
+            background: linear-gradient(145deg, rgba(28, 37, 54, .97), rgba(20, 27, 41, .97));
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 17px;
+            box-shadow: 0 12px 32px #0002
+        }
+        .hero {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px
+        }
+        .player {
+            display: flex;
+            gap: 15px;
+            align-items: center
+        }
+        .avatar {
+            width: 76px;
+            height: 76px;
+            flex: 0 0 76px;
+            border-radius: 22px;
+            background: linear-gradient(145deg, #415b73, #242e49);
+            display: grid;
+            place-items: center;
+            font-size: 38px;
+            box-shadow: inset 0 0 22px #ffffff15
+        }
+        .eyebrow {
+            font-size: 10px;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+        h2 {
+            font-size: 18px;
+            margin: 0
+        }
+        .player h2 {
+            font-size: 23px;
+            margin: 2px 0
+        }
+        .level {
+            color: var(--green);
+            font-weight: 750
+        }
+        .progress {
+            height: 9px;
+            background: #303c50;
+            border-radius: 30px;
+            overflow: hidden;
+            margin: 10px 0 5px
+        }
+        .progress span {
+            height: 100%;
+            display: block;
+            width: 0;
+            background: linear-gradient(90deg, #54c98e, #a1edba);
+            border-radius: 30px;
+            transition: width .35s
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+        .stat {
+            padding: 12px;
+            border-radius: 13px;
+            background: #ffffff08;
+            border: 1px solid var(--line)
+        }
+        .stat b {
+            font-size: 21px;
+            display: block
+        }
+        .stat small {
+            font-size: 11px;
+            color: var(--muted)
+        }
+        .gold {
+            color: var(--gold)
+        }
+        .green {
+            color: var(--green)
+        }
+        .tabs {
+            overflow: auto;
+            flex-wrap: nowrap;
+            padding: 2px 0 12px
+        }
+        .tab {
+            white-space: nowrap;
+            background: transparent
+        }
+        .tab.active, .mode.active {
+            background: #31435d;
+            border-color: #718caf
+        }
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 22px 0 12px
+        }
+        .section-head h2 {
+            font-size: 17px
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px
+        }
+        .skill {
+            padding: 14px;
+            position: relative;
+            overflow: hidden
+        }
+        .skill-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+        .skill-icon {
+            font-size: 25px
+        }
+        .skill h3 {
+            font-size: 14px;
+            margin: 7px 0 2px
+        }
+        .skill p, .small {
+            font-size: 12px;
+            color: var(--muted)
+        }
+        .skill .progress {
+            height: 6px;
+            margin: 11px 0 7px
+        }
+        .skill button {
+            font-size: 11px;
+            padding: 6px 9px
+        }
+        .locked {
+            opacity: .58
+        }
+        .quest-list {
+            display: grid;
+            gap: 8px
+        }
+        .quest {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px;
+            background: #ffffff07;
+            border: 1px solid var(--line);
+            border-radius: 13px
+        }
+        .quest.done {
+            opacity: .58
+        }
+        .quest.done .qname {
+            text-decoration: line-through
+        }
+        .check {
+            width: 24px;
+            height: 24px;
+            flex: 0 0 24px;
+            padding: 0;
+            border-radius: 7px
+        }
+        .quest.done .check {
+            background: #398f69;
+            border-color: #398f69
+        }
+        .qbody {
+            flex: 1;
+            min-width: 0
+        }
+        .qname {
+            font-weight: 700
+        }
+        .qdesc {
+            font-size: 11px;
+            color: var(--muted)
+        }
+        .xp {
+            font-size: 12px;
+            color: var(--green);
+            font-weight: 750;
+            white-space: nowrap
+        }
+        .primary {
+            background: #398e6b;
+            border-color: #398e6b;
+            color: #071b13;
+            font-weight: 750
+        }
+        .danger {
+            color: var(--red)
+        }
+        .mode.active {
+            border-color: var(--green)
+        }
+        .two {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 14px
+        }
+        label {
+            font-size: 12px;
+            color: var(--muted)
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #101725;
+            color: var(--text);
+            margin: 5px 0 10px
+        }
+        .formrow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+        .hidden {
+            display: none !important
+        }
+        .note {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 10px
+        }
+        .empty {
+            padding: 22px;
+            text-align: center;
+            color: var(--muted);
+            border: 1px dashed var(--line);
+            border-radius: 13px
+        }
+        .timer-wrap {
+            display: grid;
+            grid-template-columns: 1fr .9fr;
+            gap: 15px
+        }
+        .timer-face {
+            text-align: center;
+            padding: 18px
+        }
+        .timer-time {
+            font-size: clamp(54px, 9vw, 82px);
+            font-weight: 800;
+            letter-spacing: -.05em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+            margin: 15px 0
+        }
+        .timer-ring {
+            width: min(280px, 70vw);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            margin: 14px auto;
+            background: conic-gradient(var(--green) var(--pct, 0%), #344157 0);
+            display: grid;
+            place-items: center;
+            position: relative
+        }
+        .timer-ring:before {
+            content: "";
+            position: absolute;
+            inset: 10px;
+            border-radius: 50%;
+            background: #182131
+        }
+        .timer-inner {
+            position: relative;
+            z-index: 1
+        }
+        .timer-mode {
+            color: var(--green);
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            font-size: 11px
+        }
+        .timer-controls {
+            justify-content: center
+        }
+        .timer-presets button.active {
+            border-color: var(--green);
+            color: var(--green)
+        }
+        .reward {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line)
+        }
+        .reward:last-child {
+            border: 0
+        }
+        .reward p {
+            font-size: 11px;
+            color: var(--muted);
+            margin: 2px 0
+        }
+        .badges {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px
+        }
+        .badge-card {
+            padding: 13px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #ffffff07
+        }
+        .badge-card.locked {
+            opacity: .35;
+            filter: grayscale(1)
+        }
+        .badge-card strong {
+            display: block;
+            margin: 5px 0
+        }
+        .badge-card small {
+            color: var(--muted)
+        }
+        .day {
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 12px;
+            background: #ffffff05;
+            min-height: 140px
+        }
+        .day h3 {
+            font-size: 13px;
+            margin: 0 0 7px
+        }
+        .day textarea {
+            font-size: 12px;
+            min-height: 74px;
+            resize: vertical
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #e5fff0;
+            color: #10251b;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-weight: 750;
+            box-shadow: 0 8px 30px #0006;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 10
+        }
+        .toast.show {
+            opacity: 1
+        }
+        .levelup {
+            position: fixed;
+            inset: 0;
+            background: #070bcedd;
+            display: grid;
+            place-items: center;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s
+        }
+        .levelup.show {
+            opacity: 1;
+            pointer-events: auto
+        }
+        .level-card {
+            background: linear-gradient(145deg, #283d55, #171f31);
+            border: 1px solid #91dcb4;
+            border-radius: 22px;
+            padding: 32px;
+            text-align: center;
+            width: min(90%, 380px);
+            box-shadow: 0 0 70px #78e0a755;
+            animation: pop .45s ease
+        }
+        .level-card .big {
+            font-size: 65px
+        }
+        @keyframes pop {
+            from {
+                transform: scale(.75)
+            }
+            to {
+                transform: scale(1)
+            }
+        }
+        .floatxp {
+            position: fixed;
+            z-index: 15;
+            color: var(--green);
+            font-weight: 900;
+            font-size: 22px;
+            pointer-events: none;
+            animation: float 1.1s ease forwards
+        }
+        @keyframes float {
+            to {
+                transform: translateY(-65px);
+                opacity: 0
+            }
+        }
+        .footer {
+            text-align: center;
+            padding: 28px 0 8px;
+            color: var(--muted);
+            font-size: 11px
+        }
+        @media(max-width:760px) {
+            .app {
+                padding: 13px
+            }
+            .hero, .two, .timer-wrap {
+                grid-template-columns: 1fr
+            }
+            .grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+            .badges {
+                grid-template-columns: repeat(2, 1fr)
+            }
+            .top {
+                align-items: flex-start
+            }
+            .top-actions button {
+                font-size: 11px;
+                padding: 8px
+            }
+            .player h2 {
+                font-size: 20px
+            }
+        }
+        @media(max-width:440px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+            .stats .stat {
+                padding: 9px
+            }
+            .stats b {
+                font-size: 18px
+            }
+            .formrow {
+                grid-template-columns: 1fr
+            }
+            .avatar {
+                width: 62px;
+                height: 62px;
+                flex-basis: 62px;
+                font-size: 31px
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="top">
+            <div class="brand">
+                <div class="logo">✦</div>
+                <div>
+                    <h1>LIFE RPG <span style="color:var(--green)">V2</span></h1><small>LEVEL UP IRL · YOUR PERSONAL CAMPAIGN</small>
+                </div>
+            </div>
+            <div class="top-actions"><span class="pill" id="datePill"></span><button id="exportBtn">Export backup</button><button id="importBtn">Import</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+        </header>
+        <section class="hero">
+            <div class="panel">
+                <div class="player">
+                    <div class="avatar" id="avatar">🌱</div>
+                    <div style="flex:1">
+                        <div class="eyebrow">Your evolving character</div>
+                        <h2 id="rankName">Novice · The Architect</h2>
+                        <div class="muted" id="levelLabel">Level 1 · 0 XP</div>
+                    </div>
+                </div>
+                <div class="progress"><span id="levelBar"></span></div>
+                <div class="muted small" id="levelHint">500 XP to next rank</div>
+            </div>
+            <div class="panel stats">
+                <div class="stat"><b id="totalXP">0</b><small>Total XP</small></div>
+                <div class="stat"><b class="gold" id="coins">0</b><small>Gold coins</small></div>
+                <div class="stat"><b id="todayDone">0/0</b><small>Today's quests</small></div>
+            </div>
+        </section>
+        <nav class="tabs"><button class="tab active" data-tab="dashboard">⚔ Dashboard</button><button class="tab" data-tab="quests">📜 Quests</button><button class="tab" data-tab="focus">⏱ Focus room</button><button class="tab" data-tab="skills">🌳 Skill trees</button><button class="tab" data-tab="planner">🗓 Planner</button><button class="tab" data-tab="rewards">🪙 Shop</button><button class="tab" data-tab="achievements">🏆 Achievements</button></nav>
+        <main>
+            <section class="page" id="dashboard">
+                <div class="section-head">
+                    <h2>Choose today's difficulty</h2><span class="pill" id="modeCaption">Balanced progression</span>
+                </div>
+                <div class="controls" id="modeControls"><button class="mode active" data-mode="Adventure">🗺 Adventure</button><button class="mode" data-mode="Survival">🌱 Survival</button><button class="mode" data-mode="Boss">🔥 Boss mode</button></div>
+                <div class="section-head">
+                    <h2>Today's campaign</h2><button class="primary" id="generateBtn">✨ Generate daily quests</button>
+                </div>
+                <div class="quest-list" id="todayQuests"></div>
+                <div class="section-head">
+                    <h2>Character attributes</h2><span class="small">Progress by life dimension</span>
+                </div>
+                <div class="grid" id="miniSkills"></div>
+                <p class="note">No negative XP. No streak punishment. You can switch to Survival Mode on a difficult day.</p>
+            </section>
+            <section class="page hidden" id="quests">
+                <div class="section-head">
+                    <h2>Quest board</h2><span class="pill">Make the next action clear</span>
+                </div>
+                <div class="two">
+                    <div class="panel">
+                        <div class="eyebrow">Your missions</div>
+                        <div class="controls" style="margin:10px 0"><select id="filterCategory" style="max-width:190px;margin:0">
+                                <option>All</option>
+                                <option>UPSC</option>
+                                <option>Fitness</option>
+                                <option>Technical</option>
+                                <option>Personal</option>
+                                <option>Habits</option>
+                                <option>Recovery</option>
+                            </select><select id="filterStatus" style="max-width:180px;margin:0">
+                                <option value="today">Today</option>
+                                <option value="all">All active</option>
+                                <option value="done">Completed today</option>
+                            </select></div>
+                        <div class="quest-list" id="allQuests"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="eyebrow">Forge a quest</div>
+                        <form id="questForm"><label>Quest name</label><input id="questName" maxlength="55" required placeholder="e.g. Revise Fundamental Rights"><label>What does completion mean?</label><input id="questDesc" maxlength="100" placeholder="e.g. Revise notes and solve 10 PYQs">
+                            <div class="formrow">
+                                <div><label>Life path</label><select id="questCategory">
+                                        <option>UPSC</option>
+                                        <option>Fitness</option>
+                                        <option>Technical</option>
+                                        <option>Personal</option>
+                                        <option>Habits</option>
+                                        <option>Recovery</option>
+                                    </select></div>
+                                <div><label>XP reward</label><select id="questXP">
+                                        <option value="5">5 · Tiny</option>
+                                        <option value="10">10 · Easy</option>
+                                        <option value="15" selected>15 · Standard</option>
+                                        <option value="20">20 · Challenge</option>
+                                        <option value="30">30 · Major</option>
+                                    </select></div>
+                            </div><label>Schedule</label><select id="questRepeat">
+                                <option value="daily">Daily</option>
+                                <option value="once">Today only</option>
+                            </select><button class="primary" type="submit">＋ Create quest</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+            <section class="page hidden" id="focus">
+                <div class="section-head">
+                    <h2>Focus room</h2><span class="pill">Focus earns XP</span>
+                </div>
+                <div class="timer-wrap">
+                    <div class="panel timer-face">
+                        <div class="timer-mode" id="timerMode">Focus session</div>
+                        <div class="timer-ring" id="timerRing">
+                            <div class="timer-inner">
+                                <div class="timer-time" id="timerTime">25:00</div>
+                                <div class="muted small" id="timerHint">One task. One session.</div>
+                            </div>
+                        </div>
+                        <div class="controls timer-presets" style="justify-content:center"><button data-min="15">15 min</button><button data-min="25" class="active">25 min</button><button data-min="45">45 min</button><button data-min="50">50 min</button></div>
+                        <div class="controls timer-controls" style="margin-top:13px"><button class="primary" id="timerStart">▶ Start</button><button id="timerReset">↺ Reset</button><button id="timerBreak">☕ Break</button></div>
+                        <p class="note">A completed focus block earns 20 XP and 2 coins. A break earns no XP; it is still important.</p>
+                    </div>
+                    <div class="panel">
+                        <div class="eyebrow">Session companion</div>
+                        <h2 style="margin:7px 0 12px">Choose your focus quest</h2><select id="focusQuest"></select><label>What will you work on?</label><input id="focusTask" placeholder="e.g. Modern History - Governor-General acts">
+                        <div class="section-head">
+                            <h2>Today's focus stats</h2>
+                        </div>
+                        <div class="stats">
+                            <div class="stat"><b id="focusCount">0</b><small>Sessions</small></div>
+                            <div class="stat"><b id="focusMinutes">0</b><small>Minutes</small></div>
+                            <div class="stat"><b id="focusXP">0</b><small>XP earned</small></div>
+                        </div>
+                        <p class="note">Timer runs while this page is open. Keep the tab open during a session. You can pause whenever needed.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="page hidden" id="skills">
+                <div class="section-head">
+                    <h2>Skill trees</h2><span class="pill">Unlock milestones with path XP</span>
+                </div>
+                <div id="skillTrees" class="grid"></div>
+                <p class="note">Unlocks celebrate accumulated practice. They do not gate access to learning or essential activities.</p>
+            </section>
+            <section class="page hidden" id="planner">
+                <div class="section-head">
+                    <h2>Weekly campaign planner</h2><span class="pill">Plan lightly · adjust freely</span>
+                </div>
+                <div class="panel">
+                    <div class="eyebrow">Your seven-day map</div>
+                    <div id="weekGrid" class="grid" style="margin-top:12px"></div>
+                    <div class="controls" style="margin-top:12px"><button class="primary" id="savePlan">Save weekly plan</button><button id="clearPlan">Clear plan</button></div>
+                    <p class="note">Choose one focus for each day. This is a flexible guide, not a rigid timetable.</p>
+                </div>
+                <div class="section-head">
+                    <h2>Weekly boss battle</h2><span class="pill" id="weekRange"></span>
+                </div>
+                <div class="panel">
+                    <form id="bossForm"><label>One realistic boss challenge for this week</label><input id="bossGoal" placeholder="e.g. Complete one Polity revision cycle"><label>Why does it matter?</label><input id="bossWhy" placeholder="A short reason to keep visible"><button class="primary" type="submit">Save boss battle</button></form>
+                    <p class="muted small" id="bossDisplay"></p>
+                </div>
+            </section>
+            <section class="page hidden" id="rewards">
+                <div class="section-head">
+                    <h2>Reward shop</h2><span class="pill">Spend coins on chosen treats</span>
+                </div>
+                <div class="two">
+                    <div class="panel">
+                        <div class="eyebrow">Available rewards</div>
+                        <div id="rewardList"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="eyebrow">Create your own reward</div>
+                        <form id="rewardForm"><label>Reward name</label><input id="rewardName" required maxlength="50" placeholder="e.g. New book"><label>Description</label><input id="rewardDesc" maxlength="90" placeholder="A treat or experience"><label>Coin cost</label><input id="rewardCost" type="number" min="1" max="99999" value="50" required><button class="primary" type="submit">Add reward</button></form>
+                        <p class="note">Never lock food, sleep, necessary breaks or basic enjoyment behind coins.</p>
+                    </div>
+                </div>
+            </section>
+            <section class="page hidden" id="achievements">
+                <div class="section-head">
+                    <h2>Achievement hall</h2><span class="pill">Unlock by showing up</span>
+                </div>
+                <div id="badgeGrid" class="badges"></div>
+            </section>
+        </main>
+        <div class="footer">LIFE RPG V2 · Progress is personal · Export backups regularly</div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="levelup" id="levelup">
+        <div class="level-card">
+            <div class="big" id="levelEmoji">✨</div>
+            <div class="eyebrow">Character evolution</div>
+            <h2 id="levelTitle" style="font-size:27px;margin:8px 0">LEVEL UP!</h2>
+            <p id="levelMessage" class="muted">Your journey continues.</p><button class="primary" id="closeLevel">Continue adventure</button>
+        </div>
+    </div>
+    <script>
+        (() => {
+            const KEY = 'life-rpg-v2',
+                OLD = 'life-rpg-v1';
+            const paths = [
+                { id: 'UPSC', icon: '📚', name: 'The Scholar', desc: 'UPSC, revision, PYQs and answer writing', nodes: [
+                        ['First pages', 0, 'Begin your learning journey'],
+                        ['Recall adept', 100, '100 XP of active study'],
+                        ['Question hunter', 250, '250 XP of practice'],
+                        ['Scholar ascendant', 500, '500 XP of focused learning']
+                    ] },
+                { id: 'Fitness', icon: '🛡️', name: 'The Warrior', desc: 'Strength, mobility and conditioning', nodes: [
+                        ['First movement', 0, 'Begin with a manageable session'],
+                        ['Training rhythm', 100, '100 XP of movement'],
+                        ['Strength builder', 250, '250 XP of training'],
+                        ['Warrior ascendant', 500, '500 XP of consistency']
+                    ] },
+                { id: 'Technical', icon: '⚙️', name: 'The Engineer', desc: 'Python, automation, APIs and projects', nodes: [
+                        ['First command', 0, 'Begin your technical path'],
+                        ['Code explorer', 100, '100 XP of practice'],
+                        ['Automation maker', 250, '250 XP of building'],
+                        ['Engineer ascendant', 500, '500 XP of creation']
+                    ] },
+                { id: 'Personal', icon: '🗣️', name: 'The Diplomat', desc: 'English, communication and reading', nodes: [
+                        ['First words', 0, 'Begin communicating deliberately'],
+                        ['Clear expression', 100, '100 XP of practice'],
+                        ['Confident speaker', 250, '250 XP of growth'],
+                        ['Diplomat ascendant', 500, '500 XP of practice']
+                    ] },
+                { id: 'Habits', icon: '🧭', name: 'The Strategist', desc: 'Planning, routines and responsibilities', nodes: [
+                        ['First plan', 0, 'Begin with one useful routine'],
+                        ['Reliable rhythm', 100, '100 XP of habits'],
+                        ['Systems thinker', 250, '250 XP of execution'],
+                        ['Strategist ascendant', 500, '500 XP of consistency']
+                    ] },
+                { id: 'Recovery', icon: '🌿', name: 'The Guardian', desc: 'Sleep, breaks and restorative downtime', nodes: [
+                        ['First pause', 0, 'Make room for recovery'],
+                        ['Rest guardian', 100, '100 XP of recovery habits'],
+                        ['Balanced rhythm', 250, '250 XP of restorative actions'],
+                        ['Guardian ascendant', 500, '500 XP of recovery']
+                    ] },
+            ];
+            const starter = [
+                ['start', 'Initiation spell', 'Start a task for at least five minutes', 'Habits', 5],
+                ['study', 'Scholar expedition', 'One focused 25-minute UPSC session', 'UPSC', 30],
+                ['revision', 'Memory reinforcement', 'Revise one previously studied topic', 'UPSC', 15],
+                ['pyq', 'Challenge the examiner', 'Attempt a PYQ practice set', 'UPSC', 20],
+                ['fitness', 'Warrior training', 'Complete your planned workout', 'Fitness', 30],
+                ['python', 'Engineering practice', 'Practise Python or technical skills for 20 minutes', 'Technical', 15],
+                ['english', 'Diplomat training', 'Practise spoken English for 10 minutes', 'Personal', 10],
+                ['habit', 'Strategic preparation', 'Plan tomorrow and organise your workspace', 'Habits', 5],
+                ['recovery', 'Guardian sanctuary', 'Take a genuine restorative break', 'Recovery', 10]
+            ];
+            const date = () => new Date().toLocaleDateString('en-CA');
+            const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+            function initial() { return { xp: 0, coins: 0, mode: 'Adventure', quests: starter.map(a => ({ id: a[0], name: a[1], desc: a[2], category: a[3], xp: a[4], repeat: 'daily', created: date(), completed: [] })), history: [], rewards: [{ id: 'r1', name: 'Leisure pass', desc: '20 minutes of guilt-free entertainment', cost: 10 }, { id: 'r2', name: 'Cafe experience', desc: 'An affordable outing or favourite snack', cost: 50 }, { id: 'r3', name: 'Adventure pass', desc: 'A recreational activity you enjoy', cost: 100 }, { id: 'r4', name: 'Equipment upgrade', desc: 'A useful book or accessory', cost: 200 }], focus: { date: date(), sessions: 0, minutes: 0, xp: 0 }, plan: {}, boss: { goal: '', why: '' }, redeemed: [] } }
+            let state;
+            try { state = JSON.parse(localStorage.getItem(KEY)) || JSON.parse(localStorage.getItem(OLD)) || initial() } catch (e) { state = initial() }
+            state = Object.assign(initial(), state);
+            state.quests = Array.isArray(state.quests) ? state.quests : initial().quests;
+            state.history = state.history || [];
+            state.rewards = state.rewards || initial().rewards;
+            state.plan = state.plan || {};
+            state.focus = state.focus || { date: date(), sessions: 0, minutes: 0, xp: 0 };
+            if (state.focus.date !== date()) state.focus = { date: date(), sessions: 0, minutes: 0, xp: 0 };
+
+            function persist() { localStorage.setItem(KEY, JSON.stringify(state));
+                render() }
+
+            function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } [c])) }
+
+            function toast(s) { let t = $('toast');
+                t.textContent = s;
+                t.classList.add('show');
+                setTimeout(() => t.classList.remove('show'), 2200) }
+
+            function $(id) { return document.getElementById(id) }
+
+            function rank(x) { let a = [
+                    ['Novice', 0, 500, '🌱'],
+                    ['Apprentice', 500, 1200, '🧭'],
+                    ['Adventurer', 1200, 2100, '⚔️'],
+                    ['Strategist', 2100, 3300, '🛡️'],
+                    ['Elite', 3300, 4800, '🦅'],
+                    ['Master', 4800, 7000, '🧙'],
+                    ['Grandmaster', 7000, 7000, '👑']
+                ]; return [...a].reverse().find(r => x >= r[1]) || a[0] }
+
+            function todayDone(q) { return (q.completed || []).includes(date()) }
+
+            function xpPath(id) { return state.history.filter(h => h.category === id).reduce((s, h) => s + h.xp, 0) }
+
+            function showLevel(old) { let n = rank(state.xp); if (n[0] !== rank(old)[0]) { $('levelEmoji').textContent = n[3];
+                    $('levelTitle').textContent = n[0] + ' unlocked!';
+                    $('levelMessage').textContent = 'Your character has evolved. Keep building your real-world skills.';
+                    $('levelup').classList.add('show') } }
+
+            function award(xp, cat, name, type = 'quest') { let old = state.xp,
+                    coins = Math.floor(xp / 10);
+                state.xp += xp;
+                state.coins += coins;
+                state.history.push({ date: date(), xp, coins, category: cat, name, type });
+                showLevel(old); return coins }
+
+            function complete(id) { let q = state.quests.find(x => x.id === id); if (!q || todayDone(q)) return;
+                q.completed = q.completed || [];
+                q.completed.push(date()); let c = award(q.xp, q.category, q.name);
+                toast(`Quest complete · +${q.xp} XP · +${c} GC`);
+                persist() }
+
+            function undo(id) { let q = state.quests.find(x => x.id === id); if (!q || !todayDone(q)) return; let ix = state.history.findLastIndex ? state.history.findLastIndex(h => h.name === q.name && h.date === date() && h.type === 'quest') : [...state.history].reverse().findIndex(h => h.name === q.name && h.date === date() && h.type === 'quest'); if (ix >= 0) { if (!state.history.findLastIndex) ix = state.history.length - 1 - ix; let h = state.history.splice(ix, 1)[0];
+                    state.xp = Math.max(0, state.xp - h.xp);
+                    state.coins = Math.max(0, state.coins - h.coins) } q.completed = q.completed.filter(x => x !== date());
+                persist() }
+
+            function qhtml(q) { let d = todayDone(q); return `<div class="quest ${d?'done':''}"><button class="check" data-check="${esc(q.id)}">${d?'✓':''}</button><div class="qbody"><div class="qname">${esc(q.name)}</div><div class="qdesc">${esc(q.desc)} · ${esc(q.category)}</div></div><span class="xp">+${q.xp} XP</span>${q.custom?`<button data-delq="${esc(q.id)}">×</button>`:''}</div>` }
+
+            function questsRender() { let active = state.quests.filter(q => q.repeat === 'daily' || q.created === date() || todayDone(q));
+                $('todayQuests').innerHTML = active.length ? active.map(qhtml).join('') : '<div class="empty">No active quests. Generate a few or create your own.</div>';
+                $('todayDone').textContent = active.filter(todayDone).length + '/' + active.length; let cat = $('filterCategory').value,
+                    fil = $('filterStatus').value; let list = state.quests.filter(q => (cat === 'All' || q.category === cat) && (fil === 'all' || (fil === 'today' && (q.repeat === 'daily' || q.created === date() || todayDone(q))) || (fil === 'done' && todayDone(q))));
+                $('allQuests').innerHTML = list.length ? list.map(qhtml).join('') : '<div class="empty">No quests match this filter.</div>'; let sel = $('focusQuest'); let old = sel.value;
+                sel.innerHTML = '<option value="">No linked quest</option>' + active.filter(q => !todayDone(q)).map(q => `<option value="${esc(q.id)}">${esc(q.name)}</option>`).join(''); if ([...sel.options].some(o => o.value === old)) sel.value = old }
+
+            function skillCard(p, mini = false) { let earned = xpPath(p.id),
+                    pct = Math.min(100, earned / 500 * 100),
+                    next = p.nodes.find(n => earned < n[1]); return `<div class="panel skill"><div class="skill-top"><span class="skill-icon">${p.icon}</span><span class="pill">${earned} path XP</span></div><h3>${p.name}</h3><p>${p.desc}</p><div class="progress"><span style="width:${pct}%"></span></div>${mini?`<div class="small">${Math.round(pct)}% to path mastery</div>`:p.nodes.map((n,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-top:10px;opacity:${earned>=n[1]?1:.42}"><span>${earned>=n[1]?'🔓':'🔒'}</span><div style="flex:1"><strong style="font-size:12px">${n[0]}</strong><div class="small">${n[2]}</div></div><span class="pill">${n[1]} XP</span></div>`).join('')}</div>` }
+
+            function rewardsRender() { $('rewardList').innerHTML = state.rewards.map(r => `<div class="reward"><div><strong>${esc(r.name)}</strong><p>${esc(r.desc)}</p><span class="gold small">🪙 ${r.cost} GC</span></div><div class="controls"><button class="primary" data-buy="${esc(r.id)}" ${state.coins<r.cost?'disabled':''}>Redeem</button>${r.custom?`<button data-delr="${esc(r.id)}">×</button>`:''}</div></div>`).join('') }
+            const achievements = [
+                ['🌱', 'First steps', 'Complete your first quest', () => state.history.some(h => h.type === 'quest')],
+                ['📜', 'Quest collector', 'Complete 10 quests', () => state.history.filter(h => h.type === 'quest').length >= 10],
+                ['💯', 'Century club', 'Earn 100 lifetime XP', () => state.xp >= 100],
+                ['📚', 'Scholar awakens', 'Earn 100 UPSC path XP', () => xpPath('UPSC') >= 100],
+                ['🛡️', 'Warrior awakens', 'Complete 5 fitness quests', () => state.history.filter(h => h.category === 'Fitness' && h.type === 'quest').length >= 5],
+                ['⚙️', 'Maker mindset', 'Complete 5 technical quests', () => state.history.filter(h => h.category === 'Technical' && h.type === 'quest').length >= 5],
+                ['🌈', 'Balanced adventurer', 'Earn XP in all six paths', () => paths.every(p => xpPath(p.id) > 0)],
+                ['⏱️', 'Focus apprentice', 'Complete 5 focus sessions', () => state.history.filter(h => h.type === 'focus').length >= 5],
+                ['👑', 'Grandmaster', 'Reach 7,000 XP', () => state.xp >= 7000]
+            ];
+
+            function badgesRender() { $('badgeGrid').innerHTML = achievements.map(a => `<div class="badge-card ${a[3]?'':'locked'}"><div style="font-size:26px">${a[0]}</div><strong>${a[1]}</strong><small>${a[2]}</small><div class="small" style="margin-top:7px">${a[3]()?'✓ Unlocked':'🔒 Locked'}</div></div>`).join('') }
+
+            function weekStart() { let d = new Date();
+                d.setHours(0, 0, 0, 0);
+                d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d }
+
+            function plannerRender() { let start = weekStart();
+                $('weekRange').textContent = 'Week of ' + start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                $('weekGrid').innerHTML = dayNames.map((n, i) => { let d = new Date(start);
+                    d.setDate(d.getDate() + i); let k = d.toLocaleDateString('en-CA'); return `<div class="day"><h3>${n} · ${d.getDate()}</h3><textarea data-day="${k}" placeholder="One focus for this day...">${esc(state.plan[k]||'')}</textarea></div>` }).join('');
+                $('bossGoal').value = state.boss.goal || '';
+                $('bossWhy').value = state.boss.why || '';
+                $('bossDisplay').textContent = state.boss.goal ? 'Current boss: ' + state.boss.goal : '' }
+
+            function render() { let r = rank(state.xp),
+                    idx = ['Novice', 'Apprentice', 'Adventurer', 'Strategist', 'Elite', 'Master', 'Grandmaster'].indexOf(r[0]);
+                $('rankName').textContent = r[0] + ' · The Architect';
+                $('avatar').textContent = r[3];
+                $('levelLabel').textContent = `Level ${idx+1} · ${state.xp.toLocaleString()} XP`;
+                $('levelBar').style.width = (r[2] > r[1] ? Math.min(100, (state.xp - r[1]) / (r[2] - r[1]) * 100) : 100) + '%';
+                $('levelHint').textContent = r[2] > r[1] ? `${r[2]-state.xp} XP to ${rank(r[2])[0]}` : 'Highest rank reached';
+                $('totalXP').textContent = state.xp.toLocaleString();
+                $('coins').textContent = state.coins.toLocaleString();
+                $('datePill').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+                document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+                $('modeCaption').textContent = state.mode === 'Survival' ? 'Minimum viable day' : state.mode === 'Boss' ? 'Special challenge · protect recovery' : 'Balanced progression';
+                $('miniSkills').innerHTML = paths.map(p => skillCard(p, true)).join('');
+                $('skillTrees').innerHTML = paths.map(p => skillCard(p)).join('');
+                questsRender();
+                rewardsRender();
+                badgesRender();
+                plannerRender();
+                $('focusCount').textContent = state.focus.sessions;
+                $('focusMinutes').textContent = state.focus.minutes;
+                $('focusXP').textContent = state.focus.xp }
+
+            function generate() { let pool = state.mode === 'Survival' ? ['start', 'recovery', 'habit'] : state.mode === 'Boss' ? ['study', 'revision', 'pyq', 'fitness', 'python', 'english', 'recovery'] : ['study', 'revision', 'fitness', 'python', 'english', 'recovery', 'habit']; let picks = pool.map(id => state.quests.find(q => q.id === id)).filter(Boolean); let missing = picks.filter(q => !todayDone(q)); if (!missing.length) { toast('Your suggested quests are already complete.'); return } toast(`${missing.length} suggested missions are ready on your board.`);
+                $('todayQuests').scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+            document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+                document.querySelectorAll('.page').forEach(x => x.classList.toggle('hidden', x.id !== b.dataset.tab)); if (b.dataset.tab === 'focus') timerDraw() }));
+            $('modeControls').addEventListener('click', e => { let b = e.target.closest('[data-mode]'); if (!b) return;
+                state.mode = b.dataset.mode;
+                persist();
+                toast(state.mode + ' mode activated') });
+            document.body.addEventListener('click', e => { let c = e.target.closest('[data-check]'); if (c) { let q = state.quests.find(x => x.id === c.dataset.check); if (q && todayDone(q)) undo(q.id);
+                    else complete(c.dataset.check); return } let d = e.target.closest('[data-delq]'); if (d && confirm('Delete this quest?')) { state.quests = state.quests.filter(q => q.id !== d.dataset.delq);
+                    persist() } let buy = e.target.closest('[data-buy]'); if (buy) { let r = state.rewards.find(x => x.id === buy.dataset.buy); if (r && state.coins >= r.cost && confirm(`Redeem ${r.name} for ${r.cost} coins?`)) { state.coins -= r.cost;
+                        state.redeemed.push({ name: r.name, date: date(), cost: r.cost });
+                        persist();
+                        toast('Reward redeemed. Enjoy it!') } } let dr = e.target.closest('[data-delr]'); if (dr) { state.rewards = state.rewards.filter(x => x.id !== dr.dataset.delr);
+                    persist() } });
+            $('questForm').addEventListener('submit', e => { e.preventDefault();
+                state.quests.push({ id: 'q' + Date.now(), name: $('questName').value.trim(), desc: $('questDesc').value.trim(), category: $('questCategory').value, xp: +$('questXP').value, repeat: $('questRepeat').value, created: date(), completed: [], custom: true });
+                e.target.reset();
+                persist();
+                toast('Quest added') });
+            ['filterCategory', 'filterStatus'].forEach(id => $(id).addEventListener('change', questsRender));
+            $('generateBtn').addEventListener('click', generate);
+            $('rewardForm').addEventListener('submit', e => { e.preventDefault();
+                state.rewards.push({ id: 'r' + Date.now(), name: $('rewardName').value.trim(), desc: $('rewardDesc').value.trim(), cost: +$('rewardCost').value, custom: true });
+                e.target.reset();
+                persist();
+                toast('Reward added') });
+            $('savePlan').addEventListener('click', () => { document.querySelectorAll('[data-day]').forEach(t => state.plan[t.dataset.day] = t.value);
+                persist();
+                toast('Weekly plan saved') });
+            $('clearPlan').addEventListener('click', () => { if (confirm('Clear this week’s plan?')) { document.querySelectorAll('[data-day]').forEach(t => t.value = '');
+                    state.plan = {};
+                    persist() } });
+            $('bossForm').addEventListener('submit', e => { e.preventDefault();
+                state.boss = { goal: $('bossGoal').value, why: $('bossWhy').value };
+                persist();
+                toast('Boss battle saved') });
+            $('closeLevel').addEventListener('click', () => $('levelup').classList.remove('show'));
+            $('exportBtn').addEventListener('click', () => { let a = document.createElement('a'),
+                    u = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+                a.href = u;
+                a.download = 'life-rpg-v2-backup.json';
+                a.click();
+                URL.revokeObjectURL(u);
+                toast('Backup exported') });
+            $('importBtn').addEventListener('click', () => $('importFile').click());
+            $('importFile').addEventListener('change', e => { let f = e.target.files[0]; if (!f) return; let rd = new FileReader();
+                rd.onload = () => { try { let x = JSON.parse(rd.result); if (!Array.isArray(x.quests) || !Array.isArray(x.history)) throw 0; if (confirm('Replace current progress with this backup?')) { state = Object.assign(initial(), x);
+                            persist();
+                            toast('Backup imported') } } catch (_) { alert('Invalid LIFE RPG backup file.') } };
+                rd.readAsText(f);
+                e.target.value = '' });
+            // Pomodoro: countdown is based on timestamps so tab throttling does not distort elapsed time.
+            let duration = 25 * 60,
+                remaining = duration,
+                endAt = null,
+                interval = null,
+                activeMode = 'focus',
+                wasAwarded = false;
+
+            function timerDraw() { let m = Math.floor(remaining / 60),
+                    s = remaining % 60;
+                $('timerTime').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+                $('timerMode').textContent = activeMode === 'focus' ? 'Focus session' : 'Rest break';
+                $('timerHint').textContent = activeMode === 'focus' ? ($('focusTask').value || 'One task. One session.') : 'Step away. Let your mind reset.';
+                $('timerRing').style.setProperty('--pct', ((duration - remaining) / duration * 100) + '%');
+                $('timerStart').textContent = endAt ? 'Ⅱ Pause' : '▶ Start' }
+
+            function tick() { if (!endAt) return;
+                remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+                timerDraw(); if (remaining <= 0) { clearInterval(interval);
+                    interval = null;
+                    endAt = null;
+                    $('timerStart').textContent = '▶ Start'; if (activeMode === 'focus' && !wasAwarded) { let old = state.xp;
+                        state.focus.sessions++;
+                        state.focus.minutes += Math.round(duration / 60);
+                        state.focus.xp += 20; let linked = state.quests.find(q => q.id === $('focusQuest').value); let path = linked ? linked.category : 'UPSC'; let coins = award(20, path, $('focusTask').value || 'Focus session', 'focus');
+                        wasAwarded = true;
+                        persist();
+                        toast('Focus complete · +20 XP · +' + coins + ' GC'); } else toast('Break complete. Welcome back.'); if ('Notification' in window && Notification.permission === 'granted') new Notification('LIFE RPG', { body: activeMode === 'focus' ? 'Focus session complete!' : 'Break finished.' }) } }
+
+            function startTimer() { if (endAt) { clearInterval(interval);
+                    interval = null;
+                    remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+                    endAt = null;
+                    timerDraw(); return } if (remaining <= 0) remaining = duration;
+                endAt = Date.now() + remaining * 1000;
+                wasAwarded = false;
+                interval = setInterval(tick, 250);
+                timerDraw() }
+
+            function setTimer(min, mode = 'focus') { clearInterval(interval);
+                interval = null;
+                endAt = null;
+                activeMode = mode;
+                duration = min * 60;
+                remaining = duration;
+                wasAwarded = false;
+                timerDraw();
+                document.querySelectorAll('[data-min]').forEach(b => b.classList.toggle('active', mode === 'focus' && +b.dataset.min === min)) }
+            $('timerStart').addEventListener('click', startTimer);
+            $('timerReset').addEventListener('click', () => setTimer(duration / 60, activeMode));
+            $('timerBreak').addEventListener('click', () => setTimer(5, 'break'));
+            document.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => setTimer(+b.dataset.min, 'focus')));
+            document.addEventListener('visibilitychange', () => { if (!document.hidden && endAt) tick() });
+            $('focusTask').addEventListener('input', () => { if (!endAt) timerDraw() });
+            $('focusQuest').addEventListener('change', () => { let q = state.quests.find(x => x.id === $('focusQuest').value); if (q) $('focusTask').value = q.name;
+                timerDraw() });
+            render();
+            timerDraw();
+        })();
+    </script>
+</body>
+</html>
